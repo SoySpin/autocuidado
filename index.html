@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ritmo Diario" />
+  <meta name="theme-color" content="#f6f8f7" />
+  <title>Ritmo Diario — Mancu IA, Visualizador &amp; Bienestar</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --border: #dce5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --sage: #3b7a6b;
+      --sage-dark: #2a5a4e;
+      --sage-soft: #e6f2ef;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --sky: #0284c7;
+      --sky-soft: #e0f2fe;
+      --radius: 18px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: clip;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.45;
+    }
+
+    body { padding-bottom: calc(96px + var(--safe-bottom)); }
+
+    .header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(246, 248, 247, 0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .header h1 { margin: 0; font-size: 17px; font-weight: 800; color: var(--sage); }
+
+    .container {
+      width: 100%; max-width: 680px; margin: 0 auto; padding: 14px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .view { display: none; flex-direction: column; gap: 14px; }
+    .view.active { display: flex; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      margin: 0 0 8px; font-size: 16px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: var(--sage-soft); color: var(--sage);
+    }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+
+    .btn {
+      min-height: 44px; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--sage); border-color: var(--sage); color: #fff; }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn-sm { min-height: 38px; padding: 7px 11px; font-size: 13px; }
+
+    .row-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .chip {
+      min-height: 36px; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: #f8fafc;
+      color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active {
+      border-color: var(--sage); color: var(--sage); background: var(--sage-soft);
+    }
+
+    /* VISUALIZADOR DE RITMO & BIENESTAR */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
+    }
+    .kpi-box {
+      background: #f8fafb; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; text-align: center;
+    }
+    .kpi-val { font-size: 17px; font-weight: 800; color: var(--sage); }
+    .kpi-lbl { font-size: 11px; color: var(--muted); }
+
+    .viz-wrap {
+      width: 100%; height: 165px; border-radius: 14px; overflow: hidden;
+      background: #f1f6f4; border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    canvas.viz-canvas { width: 100%; height: 100%; display: block; }
+
+    /* MANCU IA CONVERSACIONAL */
+    .mancu-header {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--sage-soft); border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    @keyframes mancuFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .mancu-svg { flex-shrink: 0; animation: mancuFloat 2.8s ease-in-out infinite; cursor: pointer; }
+
+    .chat-box {
+      max-height: 205px; overflow-y: auto; background: #f8faf9;
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+    }
+    .msg-mancu {
+      align-self: flex-start; max-width: 88%;
+      background: var(--sage-soft); border: 1px solid #c3dfd7;
+      color: var(--text); padding: 8px 12px; border-radius: 14px 14px 14px 4px; font-size: 13.5px;
+    }
+    .msg-user {
+      align-self: flex-end; max-width: 85%;
+      background: #e2e8f0; color: var(--text);
+      padding: 8px 12px; border-radius: 14px 14px 4px 14px; font-size: 13.5px;
+    }
+
+    .mancu-dock {
+      position: fixed; right: 14px; bottom: calc(74px + var(--safe-bottom)); z-index: 45;
+      display: flex; align-items: center; gap: 8px;
+      background: #ffffff; border: 1.5px solid var(--sage);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+      border-radius: 999px; padding: 6px 12px 6px 8px; cursor: pointer; max-width: 86vw;
+    }
+    .mancu-dock.hidden { display: none; }
+    .mancu-dock-text {
+      font-size: 12px; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px;
+    }
+
+    input, select, textarea {
+      width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      font-size: 16px; font-family: inherit;
+    }
+
+    .progress-bar {
+      width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--sage); transition: width 0.3s ease; }
+
+    .check-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+    }
+
+    .photo-preview-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      background: #fafcfb; display: none; flex-direction: column; gap: 10px;
+    }
+    .photo-preview-card img {
+      width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px;
+    }
+
+    .breath-circle-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px; border-radius: 16px; background: var(--sage-soft); gap: 8px; text-align: center;
+    }
+    @keyframes breatheAnim {
+      0%, 100% { transform: scale(0.88); }
+      50% { transform: scale(1.12); }
+    }
+    .breath-orb {
+      width: 96px; height: 96px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #67b3a1, var(--sage));
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 20px;
+      box-shadow: 0 8px 24px rgba(59, 122, 107, 0.28);
+    }
+    .breath-orb.active { animation: breatheAnim 8s ease-in-out infinite; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 8px 4px calc(8px + var(--safe-bottom));
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+    }
+    .nav-btn {
+      min-height: 46px; background: transparent; border: none; color: var(--muted);
+      font-size: 10.5px; font-weight: 700; border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--sage); background: var(--sage-soft); }
+
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 90;
+      background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; display: none; max-width: 90vw; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>🌿 Ritmo Diario</h1>
+    <div class="row-wrap">
+      <button class="btn btn-sm" onclick="enableAlerts()">🔔 Alertas</button>
+      <button class="btn btn-sm btn-primary" onclick="copyReport()">📋 Reporte</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- BURBUJA FLOTANTE DE MANCU EN OTRAS PESTAÑAS -->
+  <div id="mancu-dock" class="mancu-dock hidden" onclick="switchView('today')">
+    <svg width="28" height="22" viewBox="0 0 80 60">
+      <rect x="6" y="12" width="14" height="36" rx="6" fill="#3b7a6b"/>
+      <rect x="60" y="12" width="14" height="36" rx="6" fill="#3b7a6b"/>
+      <rect x="20" y="22" width="40" height="16" rx="6" fill="#64748b"/>
+      <circle cx="33" cy="29" r="3.8" fill="#fff"/>
+      <circle cx="47" cy="29" r="3.8" fill="#fff"/>
+    </svg>
+    <span class="mancu-dock-text" id="mancu-dock-text">Mancu: Toca para hablar o pedir guía</span>
+  </div>
+
+  <main class="container">
+    <!-- VISTA 1: HOY + VISUALIZADOR + MANCU IA -->
+    <section id="view-today" class="view active">
+      <!-- VISUALIZADOR DE RITMO, ENERGÍA Y EQUILIBRIO -->
+      <div class="card">
+        <div class="card-title">
+          <span>📊 Visualizador de Ritmo &amp; Energía</span>
+          <span class="badge" id="viz-mode-badge">Onda Calma</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpi-water">0/8</div>
+            <div class="kpi-lbl">Vasos agua</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpi-kcal">0</div>
+            <div class="kpi-lbl">kcal hoy</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpi-streak">0 d</div>
+            <div class="kpi-lbl">Racha</div>
+          </div>
+        </div>
+        <div class="viz-wrap">
+          <canvas id="viz-canvas" class="viz-canvas"></canvas>
+        </div>
+        <div class="chips-row">
+          <button class="chip active" onclick="setVizStyle('wave', this)">〰️ Onda Vital</button>
+          <button class="chip" onclick="setVizStyle('bars', this)">📈 Semana</button>
+          <button class="chip" onclick="setVizStyle('balance', this)">🟢 Equilibrio</button>
+        </div>
+      </div>
+
+      <!-- MANCU IA COACH DE HÁBITOS, RUTINAS, CUIDADO Y GUÍAS -->
+      <div class="card">
+        <div class="card-title">
+          <span>🤖 Mancu — Tu Coach &amp; Guía Personal</span>
+          <span class="badge" id="mancu-topic-badge">Energía &amp; Cuerpo</span>
+        </div>
+        <div class="mancu-header">
+          <svg class="mancu-svg" width="74" height="58" viewBox="0 0 80 60" onclick="mancuRandomAdvice()">
+            <rect x="6" y="12" width="14" height="36" rx="6" fill="#3b7a6b"/>
+            <rect x="60" y="12" width="14" height="36" rx="6" fill="#3b7a6b"/>
+            <rect x="20" y="22" width="40" height="16" rx="6" fill="#64748b"/>
+            <circle cx="33" cy="29" r="3.8" fill="#fff"/>
+            <circle cx="47" cy="29" r="3.8" fill="#fff"/>
+            <circle cx="34.2" cy="29" r="1.9" fill="#0f172a"/>
+            <circle cx="48.2" cy="29" r="1.9" fill="#0f172a"/>
+            <path d="M 35 35 Q 40 39.5 45 35" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </svg>
+          <div style="font-size:13px; color:var(--text);">
+            <strong>Mancu IA</strong> · Te acompaña con rutinas, desinflamación, manejo de impulsos y guías prácticas sin gastar tokens.
+          </div>
+        </div>
+
+        <!-- Temas de guía -->
+        <div class="chips-row" id="mancu-topics" style="margin-bottom:10px;"></div>
+
+        <!-- Chat vivo con Mancu -->
+        <div class="chat-box" id="mancu-chat-box"></div>
+
+        <!-- Botones rápidos -->
+        <div class="chips-row" style="margin-bottom:10px;">
+          <button class="chip active" onclick="askMancuPreset('rutina')">🏋️ Guía rutina hoy</button>
+          <button class="chip" onclick="askMancuPreset('desinflamar')">🥗 Desinflamarme</button>
+          <button class="chip" onclick="askMancuPreset('impulso')">🛡️ Frenar impulso</button>
+          <button class="chip" onclick="askMancuPreset('sueno')">🌙 Cierre 23:30</button>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <input id="mancu-user-input" type="text" placeholder="Pregúntale a Mancu (ej. tengo antojo, rutina rápida, sueño...)" onkeydown="if(event.key==='Enter') sendToMancu()" />
+          <button class="btn btn-primary" onclick="sendToMancu()">Enviar</button>
+        </div>
+      </div>
+
+      <!-- HIDRATACIÓN Y RACHA -->
+      <div class="card">
+        <div class="card-title">
+          <span>💧 Hidratación &amp; Racha Diaria</span>
+          <span class="badge" id="water-text">0 / 8 vasos (2 L)</span>
+        </div>
+        <div class="progress-bar" style="margin-bottom:10px;">
+          <div id="water-fill" class="progress-fill" style="width:0%;"></div>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-primary" style="flex:1;" onclick="addWater()">+1 Vaso (250 ml)</button>
+          <button class="btn" style="flex:1;" onclick="addStreak()">+1 Día racha</button>
+          <button class="btn btn-sm" onclick="resetWater()">↺</button>
+        </div>
+      </div>
+
+      <!-- HORARIOS CLAVE -->
+      <div class="card">
+        <div class="card-title">
+          <span>⏰ Bloques del Día</span>
+          <span class="badge">Meta 7:00 AM / 23:30</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="check-row" onclick="toggleCheck('wake7')">
+            <span>🌅 Despertar 7:00 AM + Caminadora (Steam Deck)</span>
+            <strong id="chk-wake7">⬜</strong>
+          </div>
+          <div class="check-row" onclick="toggleCheck('nightWorkout')">
+            <span>🏋️ Sesión 8:00–9:00 PM (Mancuernas / Tabla / Tapete)</span>
+            <strong id="chk-nightWorkout">⬜</strong>
+          </div>
+          <div class="check-row" onclick="toggleCheck('sleep1130')">
+            <span>🌙 Corte 23:30–00:00 (Baño + 30 min sin celular)</span>
+            <strong id="chk-sleep1130">⬜</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: ENTRENAMIENTO -->
+    <section id="view-workout" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>🌅 Mañana (7:00 AM) — Caminadora</span>
+          <span class="badge">Con Steam Deck</span>
+        </div>
+        <p style="margin:0 0 10px; font-size:13.5px; color:var(--muted);">
+          25 a 35 minutos a paso firme con tu Steam Deck. Activa energía limpia, mejora la digestión y evita el bajón de media mañana.
+        </p>
+        <button class="btn btn-primary" style="width:100%;" onclick="toggleCheck('wake7')">Marcar caminadora de hoy</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🌙 Noche (8:00–9:00 PM) — Circuito Variado</span>
+          <button class="btn btn-sm" onclick="shuffleRoutine()">🎲 Variar</button>
+        </div>
+        <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">
+          Con tus <strong>mancuernas</strong>, <strong>tabla de lagartijas</strong> y <strong>tapete de yoga</strong> (3 rondas, 40s trabajo / 20s descanso):
+        </p>
+        <div id="routine-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: CALORÍAS, FOTO DE COMIDA Y DESINFLAMACIÓN -->
+    <section id="view-food" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>🍽️ Meta Calórica Progresiva</span>
+          <span class="badge" id="kcal-badge">0 / 1950 kcal</span>
+        </div>
+        <div class="row-wrap" style="margin-bottom:8px;">
+          <button class="chip active" onclick="setKcalGoal(1950, this)">Paso 1: 1,950 kcal</button>
+          <button class="chip" onclick="setKcalGoal(1800, this)">Paso 2: 1,800 kcal</button>
+          <button class="chip" onclick="setKcalGoal(1650, this)">Paso 3: 1,650 kcal</button>
+        </div>
+        <div class="progress-bar" style="margin-bottom:10px;">
+          <div id="kcal-fill" class="progress-fill" style="width:0%;"></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label class="btn btn-amber" style="cursor:pointer;">
+            📷 Tomar o subir foto de tu comida
+            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleFoodPhoto(event)" />
+          </label>
+
+          <div id="photo-preview-card" class="photo-preview-card">
+            <img id="food-img-preview" alt="Vista previa de comida" />
+            <div style="font-size:12.5px; color:var(--muted);" id="photo-filename"></div>
+            <div class="row-wrap">
+              <button class="btn btn-sm btn-primary" style="flex:1;" onclick="copyPhotoAnalysisPrompt()">🤖 Copiar prompt para analizar foto aquí</button>
+              <button class="btn btn-sm" onclick="clearFoodPhoto()">Quitar foto</button>
+            </div>
+            <small style="color:var(--sage); font-size:12px;">
+              Al tocar el botón, se copia un prompt listo: adjunta esta foto aquí en el chat y te estimo calorías, saciedad y qué tan desinflamante es.
+            </small>
+          </div>
+
+          <input id="food-name" type="text" placeholder="Nombre de comida o snack (ej. Pechuga, arroz y verduras)" />
+          <div style="display:flex; gap:8px;">
+            <input id="food-kcal" type="number" placeholder="Calorías aprox." />
+            <button class="btn btn-primary" onclick="addFood()">Agregar</button>
+          </div>
+        </div>
+
+        <div id="food-list" style="display:flex; flex-direction:column; gap:6px; margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🌱 Desinflamación &amp; Energía Sin Bajones</span>
+          <span class="badge">Hábito diario</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="check-row" onclick="toggleCheck('proteinFiber')">
+            <span>🥗 Prioricé proteína + fibra/verdura para saciedad y energía</span>
+            <strong id="chk-proteinFiber">⬜</strong>
+          </div>
+          <div class="check-row" onclick="toggleCheck('lowUltraProc')">
+            <span>🚫 Reduje ultraprocesados, exceso de azúcar y fritos pesados</span>
+            <strong id="chk-lowUltraProc">⬜</strong>
+          </div>
+        </div>
+        <div class="row-wrap" style="margin-top:10px;">
+          <button class="btn btn-sm" onclick="quickSnack('2 cuadritos chocolate amargo + fresas', 140)">🍓 Antojo dulce (140)</button>
+          <button class="btn btn-sm" onclick="quickSnack('Yogurt griego sin azúcar + canela + frutos rojos', 150)">🥣 Snack saciante (150)</button>
+          <button class="btn btn-sm" onclick="quickSnack('Gusto dulce controlado del día', 170)">🍪 Gusto controlado (170)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: CALMA, IMPULSOS Y MEDITACIÓN -->
+    <section id="view-calm" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>🧘 Respiración &amp; Meditación Guiada</span>
+          <span class="badge" id="breath-phase-badge">Lista</span>
+        </div>
+        <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">
+          Usa esta pausa de 2 minutos cuando sientas ansiedad, aburrimiento o impulso repentino en la mañana o la noche:
+        </p>
+        <div class="breath-circle-wrap" style="margin-bottom:10px;">
+          <div id="breath-orb" class="breath-orb">4s</div>
+          <strong id="breath-instruction" style="font-size:14px; color:var(--sage);">Inhala lento por la nariz</strong>
+          <span id="breath-timer-lbl" style="font-size:12px; color:var(--muted);">Sesión: 02:00</span>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-primary" style="flex:1;" id="breath-btn" onclick="toggleBreathSession()">▶ Iniciar 2 min de calma</button>
+          <button class="btn btn-sm" onclick="resetBreathSession()">↺ Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🛡️ Cuidado Ante Impulsos</span>
+          <span class="badge amber">Regla de 5 min</span>
+        </div>
+        <div class="msg-mancu" id="impulse-guide-text" style="max-width:100%; background:var(--amber-soft); border-color:#fcd34d; margin-bottom:10px;">
+          Los impulsos matutinos o nocturnos suelen ser picos de dopamina rápida por cansancio, estrés o estar a solas con el celular. Espera 5 minutos, cambia de cuarto o haz una acción física corta.
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-sm btn-primary" style="flex:1;" onclick="nextImpulseTip()">💡 Otra estrategia</button>
+          <button class="btn btn-sm" style="flex:1;" onclick="logImpulseWin()">✓ Superé un impulso hoy</button>
+        </div>
+        <div style="margin-top:8px; font-size:12.5px; color:var(--muted);" id="impulse-wins-count">Impulsos superados hoy: 0</div>
+      </div>
+    </section>
+
+    <!-- VISTA 5: REPORTE -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>📊 Resumen &amp; Seguimiento con Gemini</span>
+        </div>
+        <p style="margin:0 0 10px; font-size:13.5px; color:var(--muted);">
+          Copia tu reporte completo y pégalo aquí en el chat para revisar tu avance calórico, fotos de comidas, meditación y manejo de impulsos.
+        </p>
+        <button class="btn btn-primary" style="width:100%;" onclick="copyReport()">📋 Copiar reporte para Gemini</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="today" onclick="switchView('today')"><span>🌿</span><span>Hoy</span></button>
+    <button class="nav-btn" data-view="workout" onclick="switchView('workout')"><span>🏋️</span><span>Rutina</span></button>
+    <button class="nav-btn" data-view="food" onclick="switchView('food')"><span>🍽️</span><span>Comidas</span></button>
+    <button class="nav-btn" data-view="calm" onclick="switchView('calm')"><span>🧘</span><span>Calma</span></button>
+    <button class="nav-btn" data-view="history" onclick="switchView('history')"><span>📋</span><span>Reporte</span></button>
+  </nav>
+
+  <script>
+    const KEY = 'ritmo_diario_viz_v7';
+    const def = {
+      streak: 0,
+      water: 0,
+      kcalGoal: 1950,
+      impulseWins: 0,
+      weeklyRitmo: [58, 65, 72, 68, 80, 84, 76],
+      checks: {
+        wake7: false,
+        nightWorkout: false,
+        sleep1130: false,
+        proteinFiber: false,
+        lowUltraProc: false
+      },
+      foods: []
+    };
+
+    let data = JSON.parse(localStorage.getItem(KEY) || 'null') || def;
+    data.checks = { ...def.checks, ...(data.checks || {}) };
+    if (!Array.isArray(data.weeklyRitmo)) data.weeklyRitmo = [...def.weeklyRitmo];
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      updateKPIs();
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.style.display = 'none', 2600);
+    }
+
+    function switchView(v) {
+      document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+      document.getElementById('view-' + v).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      const dock = document.getElementById('mancu-dock');
+      if (v === 'today') {
+        dock.classList.add('hidden');
+        resizeViz();
+      } else {
+        dock.classList.remove('hidden');
+      }
+    }
+
+    // ================= VISUALIZADOR DE RITMO & ENERGÍA =================
+    let vizStyle = 'wave';
+    let vizPhase = 0;
+    const canvas = document.getElementById('viz-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function setVizStyle(style, el) {
+      vizStyle = style;
+      document.querySelectorAll('#view-today .card:first-of-type .chip').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      const labels = { wave: 'Onda Calma', bars: 'Semana', balance: 'Equilibrio' };
+      document.getElementById('viz-mode-badge').textContent = labels[style];
+    }
+
+    function resizeViz() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(240, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(120, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function getVitalityScore() {
+      const w = Math.min(1, data.water / 8);
+      const checksDone = Object.values(data.checks).filter(Boolean).length / 5;
+      return 0.35 + (w * 0.35 + checksDone * 0.30);
+    }
+
+    function drawVisualizer() {
+      const w = canvas.parentElement.clientWidth || 320;
+      const h = canvas.parentElement.clientHeight || 165;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.12)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const vitality = getVitalityScore();
+      vizPhase += 0.04 * vitality;
+
+      if (vizStyle === 'wave') {
+        const waves = [
+          { color: '#3b7a6b', amp: 22 * vitality, freq: 0.022, speed: 1.0 },
+          { color: '#0284c7', amp: 15 * vitality, freq: 0.030, speed: -1.2 },
+          { color: '#d97706', amp: 10 * vitality, freq: 0.016, speed: 0.8 }
+        ];
+        waves.forEach(wv => {
+          ctx.beginPath();
+          ctx.strokeStyle = wv.color;
+          ctx.lineWidth = 2.6;
+          for (let x = 0; x <= w; x += 4) {
+            const y = h / 2 + Math.sin(x * wv.freq + vizPhase * wv.speed) * wv.amp;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+      } else if (vizStyle === 'bars') {
+        const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+        const vals = [...data.weeklyRitmo];
+        vals[vals.length - 1] = Math.min(100, Math.round(vitality * 90));
+        const gap = w / days.length;
+        vals.forEach((v, i) => {
+          const bh = Math.max(12, ((h - 38) * v) / 100);
+          const bx = i * gap + gap * 0.24;
+          const bw = gap * 0.52;
+          const by = h - 22 - bh;
+          ctx.fillStyle = i === vals.length - 1 ? '#d97706' : '#3b7a6b';
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = '#475569';
+          ctx.font = '11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(days[i], bx + bw / 2, h - 7);
+        });
+      } else {
+        const cx = w / 2, cy = h / 2;
+        const rings = [22, 40, 58];
+        const cols = ['#3b7a6b', '#0284c7', '#d97706'];
+        rings.forEach((baseR, idx) => {
+          const r = baseR + Math.sin(vizPhase * (idx + 1)) * 8 * vitality;
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.max(10, r), 0, Math.PI * 2);
+          ctx.strokeStyle = cols[idx];
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        });
+      }
+      requestAnimationFrame(drawVisualizer);
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpi-water').textContent = `${data.water}/8`;
+      const totalKcal = data.foods.reduce((s, f) => s + f.kcal, 0);
+      document.getElementById('kpi-kcal').textContent = `${totalKcal}`;
+      document.getElementById('kpi-streak').textContent = `${data.streak} d`;
+    }
+
+    // ================= MANCU IA CONVERSACIONAL =================
+    const mancuTopics = [
+      {
+        name: 'Energía & Cuerpo',
+        tips: [
+          'Arranca a las 7:00 AM con 25–35 min de caminadora mientras juegas en tu Steam Deck: despierta el cuerpo sin agotarte.',
+          'Tomar 2 litros de agua al día (8 vasos) ayuda a desinflamar y evita confundir sed con hambre.',
+          'De 8:00 a 9:00 PM haz 3 rondas con tus mancuernas, tabla de lagartijas y tapete: mejora tu descanso nocturno.'
+        ]
+      },
+      {
+        name: 'Comida & Déficit',
+        tips: [
+          'Bajar calorías poco a poco (1,950 → 1,800 → 1,650 kcal) evita el rebote y mantiene tu energía estable.',
+          'En cada comida principal busca proteína + verduras/fibra primero; así puedes incluir un antojo dulce de 150 kcal sin culpa.',
+          'Si subes foto de tu plato en Comidas, copia el prompt y pégalo aquí en el chat para analizarlo juntos.'
+        ]
+      },
+      {
+        name: 'Impulsos & Calma',
+        tips: [
+          'Cuando llegue un impulso en la mañana o la noche, aplica la regla de 5 minutos: sal de la cama, toma agua y respira lento.',
+          'Usa el ejercicio de 2 minutos en la pestaña Calma para bajar revoluciones cuando sientas ansiedad o aburrimiento.',
+          'No necesitas fuerza de voluntad infinita: basta con no tener el celular en la cama entre 23:30 y 00:00.'
+        ]
+      },
+      {
+        name: 'Sueño & Horarios',
+        tips: [
+          'Entre 23:30 y 00:00 haz tu ritual de cierre: baño rápido, música tranquila y 30 minutos sin pantalla.',
+          'Dormir bien regula las hormonas del apetito (grelina y leptina), haciendo mucho más fácil bajar de peso.'
+        ]
+      }
+    ];
+
+    let topicIdx = 0;
+    const mancuChat = [
+      { who: 'mancu', text: '¡Hola! Soy Mancu. Estoy aquí para ayudarte con tus rutinas, bajar calorías sin perder energía, desinflamarte y cuidar tus impulsos. ¿Qué necesitas hoy?' }
+    ];
+
+    function renderMancuChat() {
+      const box = document.getElementById('mancu-chat-box');
+      box.innerHTML = mancuChat.slice(-10).map(m =>
+        `<div class="${m.who === 'mancu' ? 'msg-mancu' : 'msg-user'}">${m.text}</div>`
+      ).join('');
+      box.scrollTop = box.scrollHeight;
+      const last = [...mancuChat].reverse().find(m => m.who === 'mancu');
+      if (last) document.getElementById('mancu-dock-text').textContent = 'Mancu: ' + last.text;
+    }
+
+    function pushMancu(text) {
+      mancuChat.push({ who: 'mancu', text });
+      renderMancuChat();
+    }
+
+    function renderMancuTopics() {
+      document.getElementById('mancu-topics').innerHTML = mancuTopics.map((t, i) =>
+        `<button class="chip ${i === topicIdx ? 'active' : ''}" onclick="selectMancuTopic(${i})">${t.name}</button>`
+      ).join('');
+      document.getElementById('mancu-topic-badge').textContent = mancuTopics[topicIdx].name;
+    }
+
+    function selectMancuTopic(idx) {
+      topicIdx = idx;
+      renderMancuTopics();
+      const list = mancuTopics[idx].tips;
+      pushMancu(`Guía de <strong>${mancuTopics[idx].name}</strong>: ${list[Math.floor(Math.random() * list.length)]}`);
+    }
+
+    function mancuRandomAdvice() {
+      const list = mancuTopics[topicIdx].tips;
+      pushMancu(list[Math.floor(Math.random() * list.length)]);
+    }
+
+    function askMancuPreset(type) {
+      if (type === 'rutina') {
+        pushMancu(`🏋️ Guía de hoy: 1) 7:00 AM caminadora 25–35 min con Steam Deck. 2) 8:00 PM circuito de 3 rondas con mancuernas, tabla de lagartijas y tapete (${routines[rIdx].join(', ')}).`);
+      } else if (type === 'desinflamar') {
+        pushMancu('🥗 Para desinflamarte y tener energía: toma 8 vasos de agua, prioriza proteína + verdura en comida y cena, baja fritos/ultraprocesados y deja un gusto dulce controlado de ~150 kcal.');
+      } else if (type === 'impulso') {
+        pushMancu('🛡️ Regla de 5 minutos: levántate, toma un vaso de agua fría, cambia de cuarto y haz 2 minutos de respiración guiada en la pestaña Calma.');
+      } else if (type === 'sueno') {
+        pushMancu('🌙 A las 23:30 deja el celular cargando lejos de la cama, date un baño tibio y pon música suave 30 minutos para despertar fresco a las 7:00 AM.');
+      }
+    }
+
+    function sendToMancu() {
+      const inp = document.getElementById('mancu-user-input');
+      const q = inp.value.trim();
+      if (!q) return;
+      mancuChat.push({ who: 'user', text: q });
+      inp.value = '';
+
+      const low = q.toLowerCase();
+      let reply = '';
+      if (low.includes('antojo') || low.includes('dulce') || low.includes('hambre') || low.includes('comer')) {
+        reply = 'Si tienes antojo, toma primero 1 vaso de agua y elige una opción saciante de 140–170 kcal en la pestaña Comidas (como yogurt griego con miel o chocolate amargo con fresas).';
+      } else if (low.includes('impulso') || low.includes('ansiedad') || low.includes('ganas') || low.includes('noche')) {
+        reply = 'No pelees solo con la mente: sal de la cama/silla ahora mismo, lava tu cara con agua fresca y abre la pestaña Calma para hacer 2 minutos de respiración guiada.';
+      } else if (low.includes('rutina') || low.includes('ejercicio') || low.includes('mancuerna') || low.includes('caminadora')) {
+        reply = `En la mañana 25–35 min de caminadora con tu Steam Deck; a las 8:00 PM toca este circuito: ${routines[rIdx].join(' • ')}.`;
+      } else if (low.includes('inflam') || low.includes('energia') || low.includes('energía') || low.includes('cansad')) {
+        reply = 'La combinación que más desinflama y sube energía es: 2L de agua, caminar 30 min al despertar, comida con proteína + fibra y cortar pantallas a las 23:30.';
+      } else {
+        const generic = [
+          'Vas muy bien. Enfócate en cumplir tu siguiente bloque del día y sumar un vaso de agua.',
+          'Recuerda bajar tus calorías de forma gradual (1,950 → 1,800 → 1,650) para sentirte ligero y con buena pila.',
+          'Si quieres revisar una comida o tu avance completo, usa los botones de Reporte o Foto en la pestaña Comidas.'
+        ];
+        reply = generic[Math.floor(Math.random() * generic.length)];
+      }
+      setTimeout(() => pushMancu(reply), 220);
+      renderMancuChat();
+    }
+
+    function addStreak() { data.streak++; save(); render(); toast('🌿 ¡Día enfocado sumado!'); }
+    function resetStreak() { data.streak = 0; save(); render(); }
+
+    function addWater() {
+      data.water = Math.min(12, data.water + 1);
+      save(); render();
+      toast(`💧 Llevas ${data.water} vaso(s) (${data.water * 250} ml).`);
+    }
+    function resetWater() { data.water = 0; save(); render(); }
+
+    function toggleCheck(k) {
+      data.checks[k] = !data.checks[k];
+      save(); render();
+    }
+
+    const routines = [
+      ['Tabla de lagartijas (agarre ancho)', 'Remo con mancuernas inclinado', 'Sentadilla goblet con mancuerna', 'Plancha en tapete de yoga'],
+      ['Tabla de lagartijas (agarre cerrado)', 'Press de hombro con mancuernas', 'Peso muerto rumano con mancuernas', 'Crunch bicis en tapete'],
+      ['Flexiones inclinadas en tabla', 'Curl de bíceps + extensión tríceps', 'Desplantes alternos con mancuernas', 'Elevación de piernas en tapete']
+    ];
+    let rIdx = 0;
+    function shuffleRoutine() { rIdx = (rIdx + 1) % routines.length; renderRoutine(); }
+    function renderRoutine() {
+      document.getElementById('routine-list').innerHTML = routines[rIdx].map((ex, i) =>
+        `<div class="check-row"><span><strong>${i + 1}.</strong> ${ex}</span><span class="badge">40s / 20s</span></div>`
+      ).join('');
+    }
+
+    function setKcalGoal(goal, el) {
+      data.kcalGoal = goal;
+      save();
+      document.querySelectorAll('#view-food .chip').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      render();
+      toast(`🎯 Meta ajustada a ${goal} kcal/día.`);
+    }
+
+    let currentFoodPhotoName = '';
+    function handleFoodPhoto(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      currentFoodPhotoName = f.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('food-img-preview').src = reader.result;
+        document.getElementById('photo-filename').textContent = `Foto seleccionada: ${f.name}`;
+        document.getElementById('photo-preview-card').style.display = 'flex';
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function clearFoodPhoto() {
+      currentFoodPhotoName = '';
+      document.getElementById('photo-preview-card').style.display = 'none';
+      document.getElementById('food-img-preview').src = '';
+    }
+
+    function copyPhotoAnalysisPrompt() {
+      const totalKcal = data.foods.reduce((s, f) => s + f.kcal, 0);
+      const txt = `Analiza esta foto de mi comida (${currentFoodPhotoName || 'comida'}): estimame las calorías aproximadas, si ayuda a desinflamar y dar energía sostenida, y dime cómo balancear el resto del día para mi meta de ${data.kcalGoal} kcal (llevo ${totalKcal} kcal).`;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      toast('🤖 Prompt copiado. Adjunta la foto aquí en el chat.');
+    }
+
+    function addFood() {
+      const name = document.getElementById('food-name').value.trim();
+      const kcal = parseInt(document.getElementById('food-kcal').value, 10);
+      if (!name || !kcal) return;
+      data.foods.unshift({ id: Date.now(), name, kcal });
+      document.getElementById('food-name').value = '';
+      document.getElementById('food-kcal').value = '';
+      save(); render();
+    }
+
+    function quickSnack(name, kcal) {
+      data.foods.unshift({ id: Date.now(), name, kcal });
+      save(); render();
+      toast(`🌱 Registrado: ${name}`);
+    }
+
+    function delFood(id) {
+      data.foods = data.foods.filter(f => f.id !== id);
+      save(); render();
+    }
+
+    // MEDITACION / RESPIRACION GUIADA (2 MIN)
+    let breathInterval = null;
+    let breathRunning = false;
+    let breathRemaining = 120;
+    let cycleSec = 0;
+
+    function updateBreathUI() {
+      const mins = String(Math.floor(breathRemaining / 60)).padStart(2, '0');
+      const secs = String(breathRemaining % 60).padStart(2, '0');
+      document.getElementById('breath-timer-lbl').textContent = `Sesión: ${mins}:${secs}`;
+
+      const phase = cycleSec % 12;
+      const orb = document.getElementById('breath-orb');
+      const badge = document.getElementById('breath-phase-badge');
+      const inst = document.getElementById('breath-instruction');
+
+      if (!breathRunning && breathRemaining === 120) {
+        orb.textContent = '4s';
+        badge.textContent = 'Lista';
+        inst.textContent = 'Inhala lento por la nariz';
+        return;
+      }
+
+      if (phase < 4) {
+        orb.textContent = (4 - phase) + 's';
+        badge.textContent = 'Inhalar';
+        inst.textContent = 'Inhala suave y profundo por la nariz';
+      } else if (phase < 8) {
+        orb.textContent = (8 - phase) + 's';
+        badge.textContent = 'Sostener';
+        inst.textContent = 'Sostén con calma y suelta tensión de hombros';
+      } else {
+        orb.textContent = (12 - phase) + 's';
+        badge.textContent = 'Exhalar';
+        inst.textContent = 'Exhala lento por la boca vaciando el aire';
+      }
+    }
+
+    function toggleBreathSession() {
+      const btn = document.getElementById('breath-btn');
+      const orb = document.getElementById('breath-orb');
+      if (breathRunning) {
+        clearInterval(breathInterval);
+        breathRunning = false;
+        orb.classList.remove('active');
+        btn.textContent = '▶ Reanudar calma';
+      } else {
+        breathRunning = true;
+        orb.classList.add('active');
+        btn.textContent = '⏸ Pausar';
+        breathInterval = setInterval(() => {
+          if (breathRemaining > 0) {
+            breathRemaining--;
+            cycleSec++;
+            updateBreathUI();
+          } else {
+            clearInterval(breathInterval);
+            breathRunning = false;
+            orb.classList.remove('active');
+            btn.textContent = '▶ Iniciar 2 min de calma';
+            toast('🧘 ¡2 minutos de calma completados!');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetBreathSession() {
+      clearInterval(breathInterval);
+      breathRunning = false;
+      breathRemaining = 120;
+      cycleSec = 0;
+      document.getElementById('breath-orb').classList.remove('active');
+      document.getElementById('breath-btn').textContent = '▶ Iniciar 2 min de calma';
+      updateBreathUI();
+    }
+
+    const impulseTips = [
+      'Los impulsos matutinos o nocturnos suelen ser picos de dopamina rápida por cansancio, estrés o estar a solas con el celular. Espera 5 minutos y cambia de actividad.',
+      'Si el impulso llega de noche, deja el celular cargando lejos de la cama y haz 8 respiraciones lentas.',
+      'En la mañana, levántate de inmediato, toma agua y pasa a tu bloque de caminadora o desayuno proteico en vez de quedarte dando vueltas en la cama.',
+      'Pregúntate: "¿Esto me va a dar energía y paz en 20 minutos o solo me va a dejar cansado?"'
+    ];
+    let impIdx = 0;
+    function nextImpulseTip() {
+      impIdx = (impIdx + 1) % impulseTips.length;
+      document.getElementById('impulse-guide-text').textContent = impulseTips[impIdx];
+    }
+    function logImpulseWin() {
+      data.impulseWins++;
+      save();
+      render();
+      toast('🛡️ ¡Impulso superado! Eso fortalece tu autocontrol.');
+    }
+
+    function enableAlerts() {
+      if ('Notification' in window) {
+        Notification.requestPermission().then(p => {
+          if (p === 'granted') {
+            new Notification('Ritmo Diario — Mancu', { body: '🔔 Recordatorios activos de agua y horarios.' });
+          }
+          toast('🔔 Alertas configuradas.');
+        });
+      }
+    }
+
+    setInterval(() => {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('💧 Mancu te recuerda', { body: 'Toma un vaso de agua para mantenerte hidratado.' });
+      }
+      toast('💧 Recordatorio de agua de Mancu');
+    }, 50 * 60 * 1000);
+
+    function copyReport() {
+      const totalKcal = data.foods.reduce((s, f) => s + f.kcal, 0);
+      const txt = `Reporte Ritmo Diario:\n- Racha enfocada: ${data.streak} días\n- Agua: ${data.water}/8 vasos (${data.water * 250} ml)\n- Meta calórica actual: ${data.kcalGoal} kcal | Consumidas: ${totalKcal} kcal\n- Despertar 7:00 AM + Caminadora: ${data.checks.wake7 ? 'Sí' : 'Pendiente'}\n- Fuerza 8:00 PM: ${data.checks.nightWorkout ? 'Sí' : 'Pendiente'}\n- Cierre 23:30 sin celular: ${data.checks.sleep1130 ? 'Sí' : 'Pendiente'}\n- Proteína/fibra y menos ultraprocesados: ${data.checks.proteinFiber && data.checks.lowUltraProc ? 'Sí' : 'En proceso'}\n- Impulsos superados hoy: ${data.impulseWins}`;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      toast('📋 Reporte copiado para pegar en el chat.');
+    }
+
+    function render() {
+      document.getElementById('water-text').textContent = `${data.water} / 8 vasos (${(data.water * 0.25).toFixed(2)} L)`;
+      document.getElementById('water-fill').style.width = Math.min(100, (data.water / 8) * 100) + '%';
+
+      ['wake7', 'nightWorkout', 'sleep1130', 'proteinFiber', 'lowUltraProc'].forEach(k => {
+        const el = document.getElementById('chk-' + k);
+        if (el) el.textContent = data.checks[k] ? '✅' : '⬜';
+      });
+
+      const totalKcal = data.foods.reduce((s, f) => s + f.kcal, 0);
+      const goal = data.kcalGoal || 1950;
+      document.getElementById('kcal-badge').textContent = `${totalKcal} / ${goal} kcal`;
+      document.getElementById('kcal-fill').style.width = Math.min(100, (totalKcal / goal) * 100) + '%';
+      document.getElementById('food-list').innerHTML = data.foods.map(f => `
+        <div class="check-row">
+          <span style="font-size:13.5px;">${f.name} <strong>(${f.kcal} kcal)</strong></span>
+          <button class="btn btn-sm" onclick="delFood(${f.id})">✕</button>
+        </div>
+      `).join('');
+
+      document.getElementById('impulse-wins-count').textContent = `Impulsos superados hoy: ${data.impulseWins}`;
+      updateKPIs();
+    }
+
+    window.addEventListener('resize', resizeViz);
+    resizeViz();
+    renderMancuTopics();
+    renderMancuChat();
+    renderRoutine();
+    updateBreathUI();
+    render();
+    drawVisualizer();
+  </script>
+</body>
+</html>
