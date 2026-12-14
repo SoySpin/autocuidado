@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Ritmo Diario" />
   <meta name="theme-color" content="#f6f8f7" />
-  <title>Ritmo Diario — Mancu IA, Calculadora &amp; Perfil Corporal</title>
+  <title>Ritmo Diario — Mancu IA, Calendario &amp; Bienestar</title>
   <style>
     :root {
       --bg: #f6f8f7;
@@ -66,7 +66,7 @@
 
     .badge {
       font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: var(--sage-soft); color: var(--sage);
+      background: var(--sage-soft); color: var(--sage); flex-shrink: 0;
     }
     .badge.amber { background: var(--amber-soft); color: var(--amber); }
 
@@ -196,6 +196,32 @@
     }
     .breath-orb.active { animation: breatheAnim 8s ease-in-out infinite; }
 
+    /* CALENDARIO MENSUAL INTERACTIVO */
+    .cal-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+    }
+    .cal-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+      text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px;
+    }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+    }
+    .cal-cell {
+      aspect-ratio: 1 / 1; min-height: 40px; border-radius: 11px;
+      border: 1px solid var(--border); background: #f8fafc;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; cursor: pointer; position: relative;
+    }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-cell.today { border: 2px solid var(--sage); }
+    .cal-cell.selected { box-shadow: 0 0 0 2px #1e293b; }
+    .cal-cell.lvl-high { background: #cde8e0; border-color: #3b7a6b; color: #163d34; }
+    .cal-cell.lvl-mid { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+    .cal-dot {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--sage); margin-top: 2px;
+    }
+
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
@@ -271,15 +297,12 @@
         </div>
       </div>
 
-      <!-- PERFIL CORPORAL SIMPLE (PESO APROX + ESTATURA, SIN ÍNDICE DE GRASA) -->
+      <!-- PERFIL CORPORAL SIMPLE -->
       <div class="card">
         <div class="card-title">
           <span>📏 Tu Peso Aprox. &amp; Estatura</span>
           <span class="badge" id="body-goal-badge">Meta sugerida</span>
         </div>
-        <p style="margin:0 0 10px; font-size:12.5px; color:var(--muted);">
-          No necesitas saber tu índice de grasa. Con tu <strong>peso aproximado</strong> y <strong>estatura</strong> la app ajusta tus calorías sugeridas para bajar gradualmente con energía:
-        </p>
         <div class="grid-2" style="margin-bottom:8px;">
           <div>
             <label class="field-lbl" for="weight-input">Peso aprox. (kg)</label>
@@ -292,13 +315,13 @@
         </div>
         <div class="row-wrap" style="margin-bottom:8px;">
           <select id="pace-select" style="flex:1;">
-            <option value="gentle">Ritmo suave y con mucha energía (-300 kcal)</option>
-            <option value="steady" selected>Ritmo constante recomendado (-450 kcal)</option>
+            <option value="gentle">Ritmo suave (-300 kcal)</option>
+            <option value="steady" selected>Ritmo constante (-450 kcal)</option>
           </select>
           <button class="btn btn-primary" onclick="saveBodyProfile()">Calcular meta</button>
         </div>
         <div id="body-summary-box" class="calc-preview">
-          Ingresa tu peso aproximado y tu estatura para ver tu rango calórico estimado y registrar tu progreso.
+          Ingresa tu peso aproximado y estatura para calcular tu meta calórica y registrarlo en el calendario.
         </div>
       </div>
 
@@ -320,7 +343,7 @@
             <path d="M 35 35 Q 40 39.5 45 35" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
           </svg>
           <div style="font-size:13px; color:var(--text);">
-            <strong>Mancu IA</strong> · Te da rutinas, desinflamación, control de impulsos y cálculos rápidos de comida.
+            <strong>Mancu IA</strong> · Tu progreso diario se archiva solo en el calendario para que veas tu avance real.
           </div>
         </div>
 
@@ -335,7 +358,7 @@
         </div>
 
         <div style="display:flex; gap:8px;">
-          <input id="mancu-user-input" type="text" placeholder="Escribe o di qué comiste (ej. 2 tacos de bistec con arroz)..." onkeydown="if(event.key==='Enter') sendToMancu()" />
+          <input id="mancu-user-input" type="text" placeholder="Dime qué comiste o pide consejo..." onkeydown="if(event.key==='Enter') sendToMancu()" />
           <button class="btn btn-primary" onclick="sendToMancu()">Enviar</button>
         </div>
       </div>
@@ -343,7 +366,7 @@
       <!-- HIDRATACIÓN Y RACHA -->
       <div class="card">
         <div class="card-title">
-          <span>💧 Hidratación &amp; Racha Diaria</span>
+          <span>💧 Hidratación &amp; Racha</span>
           <span class="badge" id="water-text">0 / 8 vasos (2 L)</span>
         </div>
         <div class="progress-bar" style="margin-bottom:10px;">
@@ -351,8 +374,7 @@
         </div>
         <div class="row-wrap">
           <button class="btn btn-primary" style="flex:1;" onclick="addWater()">+1 Vaso (250 ml)</button>
-          <button class="btn" style="flex:1;" onclick="addStreak()">+1 Día racha (<span id="streak-inline">0</span>)</button>
-          <button class="btn btn-sm" onclick="resetWater()">↺</button>
+          <button class="btn" style="flex:1;" onclick="switchView('history')">📅 Ver Calendario</button>
         </div>
       </div>
 
@@ -360,7 +382,7 @@
       <div class="card">
         <div class="card-title">
           <span>⏰ Bloques del Día</span>
-          <span class="badge">Meta 7:00 AM / 23:30</span>
+          <span class="badge" id="today-date-badge">Hoy</span>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px;">
           <div class="check-row" onclick="toggleCheck('wake7')">
@@ -400,11 +422,12 @@
         <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">
           Con tus <strong>mancuernas</strong>, <strong>tabla de lagartijas</strong> y <strong>tapete de yoga</strong> (3 rondas, 40s trabajo / 20s descanso):
         </p>
-        <div id="routine-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div id="routine-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="toggleCheck('nightWorkout')">✓ Marcar circuito de hoy cumplido</button>
       </div>
     </section>
 
-    <!-- VISTA 3: CALCULADORA AUTOMÁTICA DE CALORÍAS DE COMIDAS -->
+    <!-- VISTA 3: CALCULADORA AUTOMÁTICA DE COMIDAS -->
     <section id="view-food" class="view">
       <div class="card">
         <div class="card-title">
@@ -413,7 +436,7 @@
         </div>
 
         <div class="row-wrap" style="margin-bottom:8px;">
-          <button class="chip" id="chip-auto-goal" onclick="applyBodyCalculatedGoal()">✨ Usar meta por mi peso</button>
+          <button class="chip" onclick="applyBodyCalculatedGoal()">✨ Meta por mi peso</button>
           <button class="chip" onclick="setKcalGoal(1950, this)">1,950 kcal</button>
           <button class="chip" onclick="setKcalGoal(1800, this)">1,800 kcal</button>
           <button class="chip" onclick="setKcalGoal(1650, this)">1,650 kcal</button>
@@ -424,7 +447,7 @@
         </div>
 
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <input id="food-name" type="text" placeholder="Describe tu comida (ej. 3 tacos de pollo, arroz, huevo, ensalada, refresco)..." oninput="previewAutoCalc()" onkeydown="if(event.key==='Enter') addFood()" />
+          <input id="food-name" type="text" placeholder="Describe tu comida (ej. 3 tacos de pollo, arroz, huevo, ensalada)..." oninput="previewAutoCalc()" onkeydown="if(event.key==='Enter') addFood()" />
 
           <select id="portion-size" onchange="previewAutoCalc()">
             <option value="0.75">Porción chica / media ración (×0.75)</option>
@@ -446,7 +469,7 @@
           </div>
 
           <label class="btn btn-amber" style="cursor:pointer; margin-top:4px;">
-            📷 Foto de comida (vista previa + análisis en chat)
+            📷 Foto de comida
             <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleFoodPhoto(event)" />
           </label>
 
@@ -455,7 +478,7 @@
             <div style="font-size:12.5px; color:var(--muted);" id="photo-filename"></div>
             <div class="row-wrap">
               <button class="btn btn-sm btn-primary" style="flex:1;" onclick="copyPhotoAnalysisPrompt()">🤖 Copiar prompt con foto</button>
-              <button class="btn btn-sm" onclick="clearFoodPhoto()">Quitar foto</button>
+              <button class="btn btn-sm" onclick="clearFoodPhoto()">Quitar</button>
             </div>
           </div>
         </div>
@@ -465,16 +488,16 @@
 
       <div class="card">
         <div class="card-title">
-          <span>🌱 Desinflamación &amp; Antojos Calculados</span>
+          <span>🌱 Desinflamación &amp; Antojos</span>
           <span class="badge">Sin culpa</span>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
           <div class="check-row" onclick="toggleCheck('proteinFiber')">
-            <span>🥗 Prioricé proteína + fibra/verdura para saciedad y energía</span>
+            <span>🥗 Prioricé proteína + fibra/verdura</span>
             <strong id="chk-proteinFiber">⬜</strong>
           </div>
           <div class="check-row" onclick="toggleCheck('lowUltraProc')">
-            <span>🚫 Reduje ultraprocesados, exceso de azúcar y fritos pesados</span>
+            <span>🚫 Reduje ultraprocesados y fritos pesados</span>
             <strong id="chk-lowUltraProc">⬜</strong>
           </div>
         </div>
@@ -493,9 +516,6 @@
           <span>🧘 Respiración &amp; Meditación Guiada</span>
           <span class="badge" id="breath-phase-badge">Lista</span>
         </div>
-        <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">
-          Usa esta pausa de 2 minutos cuando sientas ansiedad, aburrimiento o impulso repentino en la mañana o la noche:
-        </p>
         <div class="breath-circle-wrap" style="margin-bottom:10px;">
           <div id="breath-orb" class="breath-orb">4s</div>
           <strong id="breath-instruction" style="font-size:14px; color:var(--sage);">Inhala lento por la nariz</strong>
@@ -513,7 +533,7 @@
           <span class="badge amber">Regla de 5 min</span>
         </div>
         <div class="msg-mancu" id="impulse-guide-text" style="max-width:100%; background:var(--amber-soft); border-color:#fcd34d; margin-bottom:10px;">
-          Los impulsos matutinos o nocturnos suelen ser picos de dopamina rápida por cansancio, estrés o estar a solas con el celular. Espera 5 minutos, cambia de cuarto o haz una acción física corta.
+          Los impulsos matutinos o nocturnos suelen ser picos de dopamina rápida por cansancio, estrés o estar a solas con el celular. Espera 5 minutos y cambia de actividad.
         </div>
         <div class="row-wrap">
           <button class="btn btn-sm btn-primary" style="flex:1;" onclick="nextImpulseTip()">💡 Otra estrategia</button>
@@ -523,14 +543,34 @@
       </div>
     </section>
 
-    <!-- VISTA 5: REPORTE Y HISTORIAL DE PESO -->
+    <!-- VISTA 5: CALENDARIO INTERACTIVO & HISTORIAL POR FECHA -->
     <section id="view-history" class="view">
       <div class="card">
         <div class="card-title">
-          <span>📉 Registro de Peso Aprox.</span>
-          <span class="badge" id="weight-diff-badge">Sin historial</span>
+          <span>📅 Calendario de Avance</span>
+          <span class="badge" id="cal-streak-badge">0 días activos</span>
         </div>
-        <div id="weight-history-list" style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
+
+        <div class="cal-header">
+          <button class="btn btn-sm" onclick="changeCalMonth(-1)">◀</button>
+          <strong id="cal-month-title" style="font-size:15px; text-transform:capitalize;"></strong>
+          <button class="btn btn-sm" onclick="changeCalMonth(1)">▶</button>
+        </div>
+
+        <div class="cal-weekdays">
+          <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+        <div id="cal-grid" class="cal-grid" style="margin-bottom:10px;"></div>
+
+        <div class="row-wrap" style="font-size:11.5px; color:var(--muted); margin-bottom:10px;">
+          <span>🟢 Día completo</span>
+          <span>🟡 Avance parcial</span>
+          <span>⬜ Sin registro</span>
+        </div>
+
+        <!-- DETALLE DEL DÍA SELECCIONADO EN EL CALENDARIO -->
+        <div id="cal-day-detail" class="calc-preview" style="margin-bottom:10px;"></div>
+
         <button class="btn btn-primary" style="width:100%;" onclick="copyReport()">📋 Copiar reporte completo para Gemini</button>
       </div>
     </section>
@@ -541,39 +581,61 @@
     <button class="nav-btn" data-view="workout" onclick="switchView('workout')"><span>🏋️</span><span>Rutina</span></button>
     <button class="nav-btn" data-view="food" onclick="switchView('food')"><span>🧮</span><span>Comidas</span></button>
     <button class="nav-btn" data-view="calm" onclick="switchView('calm')"><span>🧘</span><span>Calma</span></button>
-    <button class="nav-btn" data-view="history" onclick="switchView('history')"><span>📋</span><span>Reporte</span></button>
+    <button class="nav-btn" data-view="history" onclick="switchView('history')"><span>📅</span><span>Calendario</span></button>
   </nav>
 
   <script>
-    const KEY = 'ritmo_diario_body_v9';
-    const def = {
-      streak: 0,
-      water: 0,
+    const KEY = 'ritmo_diario_cal_v10';
+
+    function getLocalDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    const todayKey = getLocalDateKey();
+
+    function createEmptyDay() {
+      return {
+        water: 0,
+        impulseWins: 0,
+        weightKg: null,
+        checks: {
+          wake7: false,
+          nightWorkout: false,
+          sleep1130: false,
+          proteinFiber: false,
+          lowUltraProc: false
+        },
+        foods: []
+      };
+    }
+
+    const defaultRoot = {
       weightKg: null,
       heightCm: null,
       pace: 'steady',
       suggestedKcal: 1950,
       kcalGoal: 1950,
-      impulseWins: 0,
-      weightHistory: [],
-      weeklyRitmo: [58, 65, 72, 68, 80, 84, 76],
-      checks: {
-        wake7: false,
-        nightWorkout: false,
-        sleep1130: false,
-        proteinFiber: false,
-        lowUltraProc: false
-      },
-      foods: []
+      days: {
+        [todayKey]: createEmptyDay()
+      }
     };
 
-    let data = JSON.parse(localStorage.getItem(KEY) || 'null') || def;
-    data.checks = { ...def.checks, ...(data.checks || {}) };
-    if (!Array.isArray(data.weeklyRitmo)) data.weeklyRitmo = [...def.weeklyRitmo];
-    if (!Array.isArray(data.weightHistory)) data.weightHistory = [];
+    let root = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultRoot;
+    if (!root.days) root.days = {};
+    if (!root.days[todayKey]) {
+      root.days[todayKey] = createEmptyDay();
+    }
+    root.days[todayKey].checks = { ...createEmptyDay().checks, ...(root.days[todayKey].checks || {}) };
+
+    function todayData() {
+      return root.days[todayKey];
+    }
 
     function save() {
-      localStorage.setItem(KEY, JSON.stringify(data));
+      localStorage.setItem(KEY, JSON.stringify(root));
       updateKPIs();
     }
 
@@ -596,11 +658,11 @@
       } else {
         dock.classList.remove('hidden');
       }
+      if (v === 'history') renderCalendar();
     }
 
-    // ================= PERFIL CORPORAL (PESO APROX + ESTATURA, SIN % GRASA) =================
+    // ================= PERFIL CORPORAL =================
     function calculateSuggestedCalories(weightKg, heightCm, pace) {
-      // Estimación Mifflin-St Jeor estándar para hombre adulto (~24 años) con actividad ligera-moderada (caminadora + fuerza)
       const bmr = 10 * weightKg + 6.25 * heightCm - 5 * 24 + 5;
       const maintenance = Math.round(bmr * 1.45);
       const deficit = pace === 'gentle' ? 300 : 450;
@@ -619,32 +681,29 @@
         return;
       }
 
-      data.weightKg = w;
-      data.heightCm = h;
-      data.pace = pace;
+      root.weightKg = w;
+      root.heightCm = h;
+      root.pace = pace;
       const calc = calculateSuggestedCalories(w, h, pace);
-      data.suggestedKcal = calc.target;
-      data.kcalGoal = calc.target;
-
-      const todayLabel = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
-      data.weightHistory.unshift({ date: todayLabel, weight: w });
-      data.weightHistory = data.weightHistory.slice(0, 12);
+      root.suggestedKcal = calc.target;
+      root.kcalGoal = calc.target;
+      todayData().weightKg = w;
 
       save();
       render();
-      toast(`📏 Guardado: ${w} kg · ${h} cm → Meta ~${calc.target} kcal/día`);
+      toast(`📏 Guardado hoy (${todayKey}): ${w} kg · Meta ~${calc.target} kcal`);
     }
 
     function applyBodyCalculatedGoal() {
-      if (!data.weightKg || !data.heightCm) {
+      if (!root.weightKg || !root.heightCm) {
         switchView('today');
         toast('📏 Primero ingresa tu peso aprox. y estatura en Hoy.');
         return;
       }
-      data.kcalGoal = data.suggestedKcal;
+      root.kcalGoal = root.suggestedKcal;
       save();
       render();
-      toast(`🎯 Meta ajustada a ~${data.kcalGoal} kcal según tu peso y estatura.`);
+      toast(`🎯 Meta ajustada a ~${root.kcalGoal} kcal según tu peso y estatura.`);
     }
 
     // ================= CALCULADORA AUTOMÁTICA DE COMIDAS =================
@@ -677,7 +736,6 @@
     function estimateCaloriesFromText(text, mult = 1) {
       const clean = text.toLowerCase().trim();
       if (!clean) return { kcal: 0, breakdown: [] };
-
       let total = 0;
       const breakdown = [];
       const parts = clean.split(/,| y | con | más | \+ /i).map(p => p.trim()).filter(Boolean);
@@ -685,15 +743,10 @@
       parts.forEach(part => {
         const numMatch = part.match(/\b(\d+(?:\.\d+)?)\b/);
         const qty = numMatch ? Math.min(12, Math.max(0.5, parseFloat(numMatch[1]))) : 1;
-
         let matchedItem = null;
         for (const item of foodDictionary) {
-          if (item.keys.some(k => part.includes(k))) {
-            matchedItem = item;
-            break;
-          }
+          if (item.keys.some(k => part.includes(k))) { matchedItem = item; break; }
         }
-
         if (matchedItem) {
           const itemKcal = Math.round(matchedItem.kcal * qty * mult);
           total += itemKcal;
@@ -706,7 +759,6 @@
         total = Math.round(baseFallback * mult);
         breakdown.push(`Estimación general de platillo (~${total} kcal)`);
       }
-
       return { kcal: total, breakdown };
     }
 
@@ -727,7 +779,86 @@
       w.style.display = w.style.display === 'none' ? 'block' : 'none';
     }
 
-    // ================= VISUALIZADOR DE RITMO & ENERGÍA =================
+    // ================= CALENDARIO MENSUAL INTERACTIVO =================
+    let calCursor = new Date();
+    let selectedDateKey = todayKey;
+
+    function getDayScore(dayObj) {
+      if (!dayObj) return 0;
+      let pts = 0;
+      if (dayObj.checks?.wake7) pts += 25;
+      if (dayObj.checks?.nightWorkout) pts += 25;
+      if (dayObj.checks?.sleep1130) pts += 15;
+      if (dayObj.water >= 6) pts += 20;
+      else if (dayObj.water > 0) pts += 10;
+      if (dayObj.foods && dayObj.foods.length > 0) pts += 15;
+      return Math.min(100, pts);
+    }
+
+    function changeCalMonth(delta) {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+      renderCalendar();
+    }
+
+    function selectCalDate(dateStr) {
+      selectedDateKey = dateStr;
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = calCursor.getFullYear();
+      const month = calCursor.getMonth();
+      const monthName = calCursor.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+      document.getElementById('cal-month-title').textContent = monthName;
+
+      const activeDays = Object.keys(root.days).filter(k => getDayScore(root.days[k]) >= 35).length;
+      document.getElementById('cal-streak-badge').textContent = `${activeDays} día(s) con avance`;
+
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="cal-cell empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dObj = root.days[dateStr];
+        const score = getDayScore(dObj);
+        let cls = 'cal-cell';
+        if (dateStr === todayKey) cls += ' today';
+        if (dateStr === selectedDateKey) cls += ' selected';
+        if (score >= 65) cls += ' lvl-high';
+        else if (score > 0) cls += ' lvl-mid';
+
+        const hasWorkout = dObj?.checks?.wake7 || dObj?.checks?.nightWorkout;
+        html += `<div class="${cls}" onclick="selectCalDate('${dateStr}')">
+          <span>${d}</span>
+          ${hasWorkout ? '<span class="cal-dot"></span>' : ''}
+        </div>`;
+      }
+      document.getElementById('cal-grid').innerHTML = html;
+
+      // Detalle del día seleccionado
+      const selObj = root.days[selectedDateKey];
+      const detailBox = document.getElementById('cal-day-detail');
+      if (!selObj || getDayScore(selObj) === 0) {
+        detailBox.innerHTML = `<strong>📅 ${selectedDateKey}</strong><br><span style="color:var(--muted);">Sin actividad registrada en esta fecha.</span>`;
+      } else {
+        const kcalSum = (selObj.foods || []).reduce((s, f) => s + f.kcal, 0);
+        const wStr = selObj.weightKg ? ` · Peso: ~${selObj.weightKg} kg` : '';
+        const foodsTxt = (selObj.foods || []).length ? selObj.foods.map(f => `${f.name} (~${f.kcal} kcal)`).join(', ') : 'Sin comidas registradas';
+        detailBox.innerHTML =
+          `<strong>📅 Resumen del ${selectedDateKey}${wStr}</strong><br>` +
+          `• Caminadora 7:00 AM: ${selObj.checks?.wake7 ? '✅ Sí' : '⬜ No'} · Fuerza 8:00 PM: ${selObj.checks?.nightWorkout ? '✅ Sí' : '⬜ No'}<br>` +
+          `• Corte 23:30 sin cel: ${selObj.checks?.sleep1130 ? '✅ Sí' : '⬜ No'} · Agua: ${selObj.water || 0}/8 vasos<br>` +
+          `• Calorías: ~${kcalSum} kcal (${foodsTxt})`;
+      }
+    }
+
+    // ================= VISUALIZADOR =================
     let vizStyle = 'wave';
     let vizPhase = 0;
     const canvas = document.getElementById('viz-canvas');
@@ -749,10 +880,15 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function getVitalityScore() {
-      const w = Math.min(1, data.water / 8);
-      const checksDone = Object.values(data.checks).filter(Boolean).length / 5;
-      return 0.35 + (w * 0.35 + checksDone * 0.30);
+    function getLast7Scores() {
+      const arr = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const k = getLocalDateKey(d);
+        arr.push(getDayScore(root.days[k]));
+      }
+      return arr;
     }
 
     function drawVisualizer() {
@@ -765,7 +901,7 @@
       for (let x = 0; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
       for (let y = 0; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-      const vitality = getVitalityScore();
+      const vitality = 0.35 + (getDayScore(todayData()) / 100) * 0.65;
       vizPhase += 0.04 * vitality;
 
       if (vizStyle === 'wave') {
@@ -783,19 +919,20 @@
           ctx.stroke();
         });
       } else if (vizStyle === 'bars') {
-        const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-        const vals = [...data.weeklyRitmo];
-        vals[vals.length - 1] = Math.min(100, Math.round(vitality * 90));
-        const gap = w / days.length;
+        const vals = getLast7Scores();
+        const gap = w / 7;
         vals.forEach((v, i) => {
-          const bh = Math.max(12, ((h - 36) * v) / 100);
+          const d = new Date();
+          d.setDate(d.getDate() - (6 - i));
+          const lbl = ['D', 'L', 'M', 'X', 'J', 'V', 'S'][d.getDay()];
+          const bh = Math.max(10, ((h - 36) * Math.max(12, v)) / 100);
           const bx = i * gap + gap * 0.24;
           const bw = gap * 0.52;
           const by = h - 22 - bh;
-          ctx.fillStyle = i === vals.length - 1 ? '#d97706' : '#3b7a6b';
+          ctx.fillStyle = i === 6 ? '#d97706' : '#3b7a6b';
           ctx.fillRect(bx, by, bw, bh);
           ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(days[i], bx + bw / 2, h - 7);
+          ctx.fillText(lbl, bx + bw / 2, h - 7);
         });
       } else {
         const cx = w / 2, cy = h / 2;
@@ -810,50 +947,48 @@
     }
 
     function updateKPIs() {
-      document.getElementById('kpi-water').textContent = `${data.water}/8`;
-      const totalKcal = data.foods.reduce((s, f) => s + f.kcal, 0);
+      const td = todayData();
+      document.getElementById('kpi-water').textContent = `${td.water}/8`;
+      const totalKcal = td.foods.reduce((s, f) => s + f.kcal, 0);
       document.getElementById('kpi-kcal').textContent = `${totalKcal}`;
-      document.getElementById('kpi-weight').textContent = data.weightKg ? `${data.weightKg} kg` : '— kg';
-      document.getElementById('streak-inline').textContent = `${data.streak} d`;
+      document.getElementById('kpi-weight').textContent = root.weightKg ? `${root.weightKg} kg` : '— kg';
     }
 
-    // ================= MANCU IA CONVERSACIONAL =================
+    // ================= MANCU IA =================
     const mancuTopics = [
       {
         name: 'Energía & Cuerpo',
         tips: [
-          'Arranca a las 7:00 AM con 25–35 min de caminadora mientras juegas en tu Steam Deck: despierta el cuerpo sin agotarte.',
+          'Arranca a las 7:00 AM con 25–35 min de caminadora mientras juegas en tu Steam Deck.',
           'Tomar 2 litros de agua al día (8 vasos) ayuda a desinflamar y evita confundir sed con hambre.',
-          'De 8:00 a 9:00 PM haz 3 rondas con tus mancuernas, tabla de lagartijas y tapete: mejora tu descanso nocturno.'
+          'Cada día que marcas tus bloques se guarda en tu Calendario para ver tu constancia real.'
         ]
       },
       {
         name: 'Comida & Déficit',
         tips: [
           'Con tu peso aproximado y estatura basta para estimar tu meta calórica; no necesitas saber tu índice de grasa.',
-          'En Comidas escribe qué comiste y la app calcula el estimado automáticamente.',
-          'Combina proteína + verdura/fibra primero para saciedad real y deja espacio para un gusto dulce controlado.'
+          'En Comidas escribe qué comiste y la app calcula el estimado automáticamente.'
         ]
       },
       {
         name: 'Impulsos & Calma',
         tips: [
           'Cuando llegue un impulso en la mañana o la noche, aplica la regla de 5 minutos: sal de la cama, toma agua y respira lento.',
-          'Usa el ejercicio de 2 minutos en la pestaña Calma para bajar revoluciones cuando sientas ansiedad o aburrimiento.'
+          'Usa el ejercicio de 2 minutos en la pestaña Calma para bajar revoluciones.'
         ]
       },
       {
         name: 'Sueño & Horarios',
         tips: [
-          'Entre 23:30 y 00:00 haz tu ritual de cierre: baño rápido, música tranquila y 30 minutos sin pantalla.',
-          'Dormir bien regula las hormonas del apetito y hace mucho más fácil bajar de peso.'
+          'Entre 23:30 y 00:00 haz tu ritual de cierre: baño rápido, música tranquila y 30 minutos sin pantalla.'
         ]
       }
     ];
 
     let topicIdx = 0;
     const mancuChat = [
-      { who: 'mancu', text: '¡Hola! Soy Mancu. Registra arriba tu peso aproximado y estatura (sin preocuparte por el índice de grasa) y dime qué comiste o qué rutina necesitas hoy.' }
+      { who: 'mancu', text: '¡Hola! Soy Mancu. Todo lo que registres hoy se guarda automáticamente por fecha en tu Calendario para que lleves el control de tus entrenamientos, comidas y peso.' }
     ];
 
     function renderMancuChat() {
@@ -866,10 +1001,7 @@
       if (last) document.getElementById('mancu-dock-text').textContent = 'Mancu: ' + last.text;
     }
 
-    function pushMancu(text) {
-      mancuChat.push({ who: 'mancu', text });
-      renderMancuChat();
-    }
+    function pushMancu(text) { mancuChat.push({ who: 'mancu', text }); renderMancuChat(); }
 
     function renderMancuTopics() {
       document.getElementById('mancu-topics').innerHTML = mancuTopics.map((t, i) =>
@@ -892,13 +1024,13 @@
 
     function askMancuPreset(type) {
       if (type === 'rutina') {
-        pushMancu(`🏋️ Guía de hoy: 1) 7:00 AM caminadora 25–35 min con Steam Deck. 2) 8:00 PM circuito de 3 rondas con mancuernas, tabla de lagartijas y tapete (${routines[rIdx].join(', ')}).`);
+        pushMancu(`🏋️ Guía de hoy: 1) 7:00 AM caminadora 25–35 min con Steam Deck. 2) 8:00 PM circuito de 3 rondas (${routines[rIdx].join(', ')}).`);
       } else if (type === 'desinflamar') {
-        pushMancu('🥗 Para desinflamarte y tener energía: toma 8 vasos de agua, prioriza proteína + verdura en comida y cena, baja fritos/ultraprocesados y deja un gusto dulce controlado de ~150 kcal.');
+        pushMancu('🥗 Toma 8 vasos de agua, prioriza proteína + verdura en comida y cena, y deja un gusto dulce controlado de ~150 kcal.');
       } else if (type === 'impulso') {
-        pushMancu('🛡️ Regla de 5 minutos: levántate, toma un vaso de agua fría, cambia de cuarto y haz 2 minutos de respiración guiada en la pestaña Calma.');
+        pushMancu('🛡️ Regla de 5 minutos: levántate, toma agua fría, cambia de cuarto y haz 2 minutos de respiración en Calma.');
       } else if (type === 'sueno') {
-        pushMancu('🌙 A las 23:30 deja el celular cargando lejos de la cama, date un baño tibio y pon música suave 30 minutos para despertar fresco a las 7:00 AM.');
+        pushMancu('🌙 A las 23:30 deja el celular cargando lejos de la cama, date un baño tibio y pon música suave 30 minutos.');
       }
     }
 
@@ -913,33 +1045,26 @@
       let reply = '';
       if (low.includes('comi') || low.includes('comí') || low.includes('taco') || low.includes('pollo') || low.includes('huevo') || low.includes('arroz')) {
         const est = estimateCaloriesFromText(q, 1);
-        reply = `🧮 Eso suma aproximadamente <strong>~${est.kcal} kcal</strong> (${est.breakdown.join(', ')}). Si quieres agregarlo directo, ve a la pestaña <strong>Comidas</strong>.`;
-      } else if (low.includes('peso') || low.includes('estatura') || low.includes('grasa')) {
-        reply = 'Con tu peso aproximado y estatura es más que suficiente para calcular tu déficit saludable y medir avances semana a semana.';
-      } else if (low.includes('antojo') || low.includes('dulce') || low.includes('hambre')) {
-        reply = 'Toma primero 1 vaso de agua y elige una opción saciante de 140–170 kcal en Comidas (como yogurt griego con frutos rojos o chocolate amargo con fresas).';
-      } else if (low.includes('impulso') || low.includes('ansiedad') || low.includes('ganas') || low.includes('noche')) {
-        reply = 'Sal de la cama/silla ahora mismo, toma agua fresca y abre la pestaña Calma para hacer 2 minutos de respiración guiada.';
-      } else if (low.includes('rutina') || low.includes('ejercicio') || low.includes('mancuerna') || low.includes('caminadora')) {
-        reply = `En la mañana 25–35 min de caminadora con tu Steam Deck; a las 8:00 PM toca este circuito: ${routines[rIdx].join(' • ')}.`;
+        reply = `🧮 Eso suma aproximadamente <strong>~${est.kcal} kcal</strong> (${est.breakdown.join(', ')}).`;
+      } else if (low.includes('calendario') || low.includes('avance') || low.includes('historial')) {
+        reply = '📅 En la pestaña Calendario puedes tocar cualquier día del mes para ver exactamente qué entrenaste, cuántas calorías comiste y tu peso.';
       } else {
-        reply = 'Buen punto. Recuerda que puedes escribir cualquier comida en la pestaña Comidas y la app calcula las calorías sola para que no tengas que adivinarlas.';
+        reply = '¡Vamos paso a paso! Recuerda marcar tus bloques del día para que queden pintados en tu calendario.';
       }
       setTimeout(() => pushMancu(reply), 220);
       renderMancuChat();
     }
 
-    function addStreak() { data.streak++; save(); render(); toast('🌿 ¡Día enfocado sumado!'); }
-
     function addWater() {
-      data.water = Math.min(12, data.water + 1);
+      const td = todayData();
+      td.water = Math.min(12, td.water + 1);
       save(); render();
-      toast(`💧 Llevas ${data.water} vaso(s) (${data.water * 250} ml).`);
+      toast(`💧 Llevas ${td.water} vaso(s) (${td.water * 250} ml).`);
     }
-    function resetWater() { data.water = 0; save(); render(); }
 
     function toggleCheck(k) {
-      data.checks[k] = !data.checks[k];
+      const td = todayData();
+      td.checks[k] = !td.checks[k];
       save(); render();
     }
 
@@ -957,7 +1082,7 @@
     }
 
     function setKcalGoal(goal, el) {
-      data.kcalGoal = goal;
+      root.kcalGoal = goal;
       save();
       document.querySelectorAll('#view-food .chip').forEach(c => c.classList.remove('active'));
       if (el) el.classList.add('active');
@@ -986,8 +1111,8 @@
     }
 
     function copyPhotoAnalysisPrompt() {
-      const totalKcal = data.foods.reduce((s, f) => s + f.kcal, 0);
-      const txt = `Analiza esta foto de mi comida (${currentFoodPhotoName || 'comida'}): estimame las calorías aproximadas, si ayuda a desinflamar y dar energía sostenida, y dime cómo balancear el resto del día para mi meta de ${data.kcalGoal} kcal (llevo ${totalKcal} kcal).`;
+      const totalKcal = todayData().foods.reduce((s, f) => s + f.kcal, 0);
+      const txt = `Analiza esta foto de mi comida (${currentFoodPhotoName || 'comida'}): estimame las calorías aproximadas, si ayuda a desinflamar y dar energía sostenida, y dime cómo balancear el resto del día para mi meta de ${root.kcalGoal} kcal (llevo ${totalKcal} kcal).`;
       if (navigator.clipboard) navigator.clipboard.writeText(txt);
       toast('🤖 Prompt copiado. Adjunta la foto aquí en el chat.');
     }
@@ -1000,7 +1125,7 @@
       const auto = estimateCaloriesFromText(name, mult);
       const finalKcal = (!isNaN(manualVal) && manualVal > 0) ? manualVal : auto.kcal;
 
-      data.foods.unshift({ id: Date.now(), name, kcal: finalKcal });
+      todayData().foods.unshift({ id: Date.now(), name, kcal: finalKcal });
       document.getElementById('food-name').value = '';
       document.getElementById('food-kcal').value = '';
       previewAutoCalc();
@@ -1009,27 +1134,23 @@
     }
 
     function quickSnack(name, kcal) {
-      data.foods.unshift({ id: Date.now(), name, kcal });
+      todayData().foods.unshift({ id: Date.now(), name, kcal });
       save(); render();
       toast(`🌱 Registrado: ${name} (~${kcal} kcal)`);
     }
 
     function delFood(id) {
-      data.foods = data.foods.filter(f => f.id !== id);
+      todayData().foods = todayData().foods.filter(f => f.id !== id);
       save(); render();
     }
 
-    // MEDITACION / RESPIRACION GUIADA (2 MIN)
-    let breathInterval = null;
-    let breathRunning = false;
-    let breathRemaining = 120;
-    let cycleSec = 0;
+    // MEDITACION
+    let breathInterval = null, breathRunning = false, breathRemaining = 120, cycleSec = 0;
 
     function updateBreathUI() {
       const mins = String(Math.floor(breathRemaining / 60)).padStart(2, '0');
       const secs = String(breathRemaining % 60).padStart(2, '0');
       document.getElementById('breath-timer-lbl').textContent = `Sesión: ${mins}:${secs}`;
-
       const phase = cycleSec % 12;
       const orb = document.getElementById('breath-orb');
       const badge = document.getElementById('breath-phase-badge');
@@ -1072,7 +1193,7 @@
     ];
     let impIdx = 0;
     function nextImpulseTip() { impIdx = (impIdx + 1) % impulseTips.length; document.getElementById('impulse-guide-text').textContent = impulseTips[impIdx]; }
-    function logImpulseWin() { data.impulseWins++; save(); render(); toast('🛡️ ¡Impulso superado!'); }
+    function logImpulseWin() { todayData().impulseWins++; save(); render(); toast('🛡️ ¡Impulso superado!'); }
 
     function enableAlerts() {
       if ('Notification' in window) {
@@ -1091,61 +1212,50 @@
     }, 50 * 60 * 1000);
 
     function copyReport() {
-      const totalKcal = data.foods.reduce((s, f) => s + f.kcal, 0);
-      const bodyStr = (data.weightKg && data.heightCm) ? `${data.weightKg} kg / ${data.heightCm} cm` : 'Pendiente';
-      const txt = `Reporte Ritmo Diario:\n- Peso aprox. y estatura: ${bodyStr}\n- Racha enfocada: ${data.streak} días\n- Agua: ${data.water}/8 vasos (${data.water * 250} ml)\n- Meta calórica actual: ~${data.kcalGoal} kcal | Consumidas (calc): ~${totalKcal} kcal\n- Despertar 7:00 AM + Caminadora: ${data.checks.wake7 ? 'Sí' : 'Pendiente'}\n- Fuerza 8:00 PM: ${data.checks.nightWorkout ? 'Sí' : 'Pendiente'}\n- Cierre 23:30 sin celular: ${data.checks.sleep1130 ? 'Sí' : 'Pendiente'}\n- Impulsos superados hoy: ${data.impulseWins}`;
+      const td = todayData();
+      const totalKcal = td.foods.reduce((s, f) => s + f.kcal, 0);
+      const bodyStr = (root.weightKg && root.heightCm) ? `${root.weightKg} kg / ${root.heightCm} cm` : 'Pendiente';
+      const txt = `Reporte Ritmo Diario (${todayKey}):\n- Peso aprox. y estatura: ${bodyStr}\n- Agua: ${td.water}/8 vasos (${td.water * 250} ml)\n- Meta calórica: ~${root.kcalGoal} kcal | Consumidas: ~${totalKcal} kcal\n- Caminadora 7:00 AM: ${td.checks.wake7 ? 'Sí' : 'Pendiente'}\n- Fuerza 8:00 PM: ${td.checks.nightWorkout ? 'Sí' : 'Pendiente'}\n- Cierre 23:30 sin celular: ${td.checks.sleep1130 ? 'Sí' : 'Pendiente'}\n- Impulsos superados hoy: ${td.impulseWins}`;
       if (navigator.clipboard) navigator.clipboard.writeText(txt);
       toast('📋 Reporte copiado para pegar en el chat.');
     }
 
     function render() {
-      if (data.weightKg) document.getElementById('weight-input').value = data.weightKg;
-      if (data.heightCm) document.getElementById('height-input').value = data.heightCm;
-      if (data.pace) document.getElementById('pace-select').value = data.pace;
+      const td = todayData();
+      document.getElementById('today-date-badge').textContent = todayKey;
+      if (root.weightKg) document.getElementById('weight-input').value = root.weightKg;
+      if (root.heightCm) document.getElementById('height-input').value = root.heightCm;
+      if (root.pace) document.getElementById('pace-select').value = root.pace;
 
-      if (data.weightKg && data.heightCm) {
-        const calc = calculateSuggestedCalories(data.weightKg, data.heightCm, data.pace || 'steady');
+      if (root.weightKg && root.heightCm) {
+        const calc = calculateSuggestedCalories(root.weightKg, root.heightCm, root.pace || 'steady');
         document.getElementById('body-goal-badge').textContent = `~${calc.target} kcal/día`;
         document.getElementById('body-summary-box').innerHTML =
-          `<strong>Perfil:</strong> ~${data.weightKg} kg · ${data.heightCm} cm<br>` +
-          `<strong>Mantenimiento estimado:</strong> ~${calc.maintenance} kcal · <strong>Meta sugerida:</strong> ~${calc.target} kcal/día · <strong>Proteína guía:</strong> ~${calc.proteinGrams} g/día.`;
+          `<strong>Perfil:</strong> ~${root.weightKg} kg · ${root.heightCm} cm · <strong>Meta sugerida:</strong> ~${calc.target} kcal/día · <strong>Proteína guía:</strong> ~${calc.proteinGrams} g/día.`;
       }
 
-      document.getElementById('water-text').textContent = `${data.water} / 8 vasos (${(data.water * 0.25).toFixed(2)} L)`;
-      document.getElementById('water-fill').style.width = Math.min(100, (data.water / 8) * 100) + '%';
+      document.getElementById('water-text').textContent = `${td.water} / 8 vasos (${(td.water * 0.25).toFixed(2)} L)`;
+      document.getElementById('water-fill').style.width = Math.min(100, (td.water / 8) * 100) + '%';
 
       ['wake7', 'nightWorkout', 'sleep1130', 'proteinFiber', 'lowUltraProc'].forEach(k => {
         const el = document.getElementById('chk-' + k);
-        if (el) el.textContent = data.checks[k] ? '✅' : '⬜';
+        if (el) el.textContent = td.checks[k] ? '✅' : '⬜';
       });
 
-      const totalKcal = data.foods.reduce((s, f) => s + f.kcal, 0);
-      const goal = data.kcalGoal || 1950;
+      const totalKcal = td.foods.reduce((s, f) => s + f.kcal, 0);
+      const goal = root.kcalGoal || 1950;
       document.getElementById('kcal-badge').textContent = `~${totalKcal} / ${goal} kcal`;
       document.getElementById('kcal-fill').style.width = Math.min(100, (totalKcal / goal) * 100) + '%';
-      document.getElementById('food-list').innerHTML = data.foods.map(f => `
+      document.getElementById('food-list').innerHTML = td.foods.map(f => `
         <div class="check-row">
           <span style="font-size:13.5px;">${f.name} <strong>(~${f.kcal} kcal)</strong></span>
           <button class="btn btn-sm" onclick="delFood(${f.id})">✕</button>
         </div>
       `).join('');
 
-      document.getElementById('impulse-wins-count').textContent = `Impulsos superados hoy: ${data.impulseWins}`;
-
-      const whList = document.getElementById('weight-history-list');
-      if (data.weightHistory.length) {
-        const first = data.weightHistory[data.weightHistory.length - 1].weight;
-        const latest = data.weightHistory[0].weight;
-        const diff = (latest - first).toFixed(1);
-        document.getElementById('weight-diff-badge').textContent = `${diff > 0 ? '+' : ''}${diff} kg`;
-        whList.innerHTML = data.weightHistory.map(item =>
-          `<div class="check-row"><span>📅 ${item.date}</span><strong>~${item.weight} kg</strong></div>`
-        ).join('');
-      } else {
-        whList.innerHTML = `<div style="font-size:13px; color:var(--muted);">Aún no has registrado tu peso aproximado en la pantalla Hoy.</div>`;
-      }
-
+      document.getElementById('impulse-wins-count').textContent = `Impulsos superados hoy: ${td.impulseWins}`;
       updateKPIs();
+      renderCalendar();
     }
 
     window.addEventListener('resize', resizeViz);
